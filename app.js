@@ -70,6 +70,11 @@
   const chatInput = $("chat-input");
   const matFilters = $("mat-filters");
   const materialsList = $("materials-list");
+  const ogeFilters = $("oge-subject-filters");
+  const ogeSubjectTitle = $("oge-subject-title");
+  const ogeSubjectCount = $("oge-subject-count");
+  const ogeMaterials = $("oge-materials");
+  const ogeChangesList = $("oge-changes-list");
   const tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
 
   let user = null;
@@ -78,6 +83,7 @@
   let activeCode = "";
   let currentTab = "overview";
   let matFilter = "Все";
+  let ogeSubject = "Математика";
   let invite = null;
 
   try { activeCode = localStorage.getItem(ACTIVE_KEY) || ""; } catch (error) { activeCode = ""; }
@@ -182,7 +188,8 @@
     return SUBJECT_TOPICS[subject] || [];
   }
 
-  function materialsFor(subject) {
+  function materialsFor(subject, goal) {
+    if (goal === "ОГЭ" && OGE_MATERIALS[subject]) return OGE_MATERIALS[subject];
     return MATERIALS[subject] || [];
   }
 
@@ -784,7 +791,7 @@
     kpiTopics.textContent = progress.done + " / " + progress.total;
     kpiSessions.textContent = String(company.sessions.length);
 
-    const materials = materialsFor(company.subject);
+    const materials = materialsFor(company.subject, company.goal);
     const doneMaterials = materials.filter(function (material) { return company.materialsDone[material.title]; }).length;
     kpiMaterials.textContent = doneMaterials + " / " + materials.length;
 
@@ -900,12 +907,19 @@
   function typeSlug(type) {
     if (type === "Конспект") return "notes";
     if (type === "Видео") return "video";
+    if (type === "Документ") return "doc";
     return "tasks";
   }
 
   function renderMaterials(company) {
-    const all = materialsFor(company.subject);
-    const filters = ["Все", "Конспект", "Видео", "Задания"];
+    const all = materialsFor(company.subject, company.goal);
+
+    const filters = ["Все"];
+    all.forEach(function (material) {
+      if (filters.indexOf(material.type) === -1) filters.push(material.type);
+    });
+    if (filters.indexOf(matFilter) === -1) matFilter = "Все";
+
     matFilters.innerHTML = "";
     filters.forEach(function (type) {
       const button = el("button", "chip" + (matFilter === type ? " is-active" : ""), type);
@@ -919,6 +933,9 @@
 
     const list = matFilter === "Все" ? all : all.filter(function (material) { return material.type === matFilter; });
     materialsList.innerHTML = "";
+    if (company.goal === "ОГЭ") {
+      materialsList.appendChild(el("li", "materials-hint", "Подборка ОГЭ-2027: демоверсии ФИПИ и тематические задания. Отмечайте изученное — прогресс попадёт в обзор."));
+    }
     if (!list.length) {
       materialsList.appendChild(el("li", "muted", "Материалов этого типа пока нет."));
       return;
@@ -934,6 +951,15 @@
       card.appendChild(top);
 
       card.appendChild(el("p", "material-title", material.title));
+      if (material.note) card.appendChild(el("p", "material-note", material.note));
+
+      if (material.url) {
+        const link = el("a", "link material-link", "Открыть на ФИПИ");
+        link.href = material.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        card.appendChild(link);
+      }
 
       const toggle = el("button", "link material-toggle", done ? "Снять отметку" : "Отметить изученным");
       toggle.type = "button";
@@ -1011,6 +1037,76 @@
     renderChat(company);
     renderMaterials(company);
     setTab(currentTab);
+  }
+
+  /* ---------- OGE-2027 materials ---------- */
+
+  function buildOgeCard(material) {
+    const card = el("li", "material oge-card");
+
+    const top = el("div", "material-top");
+    top.appendChild(el("span", "material-type material-type--" + typeSlug(material.type), material.type));
+    top.appendChild(el("span", "material-time", material.minutes + " мин"));
+    card.appendChild(top);
+
+    card.appendChild(el("p", "material-title", material.title));
+    if (material.note) card.appendChild(el("p", "material-note", material.note));
+
+    if (material.url) {
+      const link = el("a", "link", "Открыть на ФИПИ");
+      link.href = material.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      card.appendChild(link);
+    } else {
+      const link = el("a", "link", "Разобрать в компании");
+      link.href = "#app";
+      card.appendChild(link);
+    }
+
+    return card;
+  }
+
+  function renderOgeChanges() {
+    if (!ogeChangesList) return;
+    ogeChangesList.innerHTML = "";
+    OGE_CHANGES.forEach(function (change) {
+      const item = el("li", "oge-change");
+      item.appendChild(el("b", "", change.subject));
+      item.appendChild(el("span", "", change.text));
+      ogeChangesList.appendChild(item);
+    });
+  }
+
+  function renderOgeSection() {
+    if (!ogeFilters || !ogeMaterials) return;
+    const subjects = Object.keys(OGE_MATERIALS);
+    if (!subjects.length) return;
+    if (subjects.indexOf(ogeSubject) === -1) ogeSubject = subjects[0];
+
+    ogeFilters.innerHTML = "";
+    subjects.forEach(function (subject) {
+      const active = subject === ogeSubject;
+      const button = el("button", "chip" + (active ? " is-active" : ""), subject);
+      button.type = "button";
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      button.addEventListener("click", function () {
+        ogeSubject = subject;
+        renderOgeSection();
+      });
+      ogeFilters.appendChild(button);
+    });
+
+    const list = OGE_MATERIALS[ogeSubject] || [];
+    if (ogeSubjectTitle) ogeSubjectTitle.textContent = ogeSubject + " · ОГЭ-2027";
+    if (ogeSubjectCount) {
+      ogeSubjectCount.textContent = list.length + " " + plural(list.length, "материал", "материала", "материалов");
+    }
+
+    ogeMaterials.innerHTML = "";
+    list.forEach(function (material) {
+      ogeMaterials.appendChild(buildOgeCard(material));
+    });
   }
 
   /* ---------- QR ---------- */
@@ -1303,6 +1399,8 @@
   restoreProfile();
   renderCompanies();
   renderCabinet();
+  renderOgeChanges();
+  renderOgeSection();
   renderInviteBanner();
   renderQr();
 })();

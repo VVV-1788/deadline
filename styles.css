@@ -1139,3 +1139,101 @@ input[type="date"]:focus, input[type="time"]:focus {
   .chat-msg { max-width: 100%; }
   .company-row-actions { margin-left: 0; }
 }
+
+/* ---------- OGE-2027 materials ---------- */
+.section-materials {
+  background: var(--off);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.section-head--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.oge-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0;
+}
+.oge-fact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+.oge-fact b { font-size: 19px; color: var(--green-d); letter-spacing: -.02em; }
+.oge-fact span { font-size: 12px; color: var(--muted); }
+.oge-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.oge-changes {
+  position: sticky;
+  top: 84px;
+  box-shadow: none;
+}
+.oge-changes h3 { margin: 6px 0 16px; font-size: 20px; }
+.oge-changes ul {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 13px;
+}
+.oge-change {
+  display: grid;
+  gap: 3px;
+  padding-left: 12px;
+  border-left: 2px solid var(--green);
+}
+.oge-change b { font-size: 12.5px; }
+.oge-change span { font-size: 12.5px; color: var(--muted); }
+.oge-catalog { min-width: 0; }
+.oge-catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 0 14px;
+}
+.oge-catalog-head h3 { font-size: 18px; }
+.oge-card .material-note { margin: 0; }
+.oge-card .link { align-self: flex-start; margin-top: auto; }
+.material-note { font-size: 12.5px; color: var(--muted); }
+.material-type--doc { background: #EEF1F4; color: #3D4A55; }
+.material-link { align-self: flex-start; }
+.materials-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--pale);
+  border: 1px solid #D6E8DE;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--green-d);
+}
+
+@media (max-width: 1100px) {
+  .oge-layout { grid-template-columns: 1fr; }
+  .oge-changes { position: static; }
+}
+@media (max-width: 640px) {
+  .section-head--split .btn { width: 100%; }
+  .oge-fact { padding: 7px 13px; }
+}
+
+@media (max-width: 1100px) {
+  .header-actions .btn-ghost { display: none; }
+  .oge-changes { order: 2; }
+  .oge-catalog { order: 1; }
+}

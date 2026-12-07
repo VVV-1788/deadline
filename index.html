@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Deadline — компания для подготовки к экзаменам</title>
-  <meta name="description" content="Deadline собирает учеников в компании по предмету, уровню и времени. Подбор, расписание занятий, трекер тем, чат и обратный отсчёт до экзамена — без учителя и репетитора.">
+  <meta name="description" content="Deadline собирает учеников в компании по предмету, уровню и времени. Подбор, расписание, трекер тем, чат и обратный отсчёт до экзамена. Материалы к ОГЭ-2027 и ЕГЭ.">
   <meta name="theme-color" content="#1A1D1A">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A1D1A'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='700' fill='%235AC98C' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
@@ -20,6 +20,7 @@
         <a href="#how">Как это работает</a>
         <a href="#app">Подобрать компанию</a>
         <a href="#cabinet">Кабинет</a>
+        <a href="#materials">Материалы</a>
         <a href="#about">О проекте</a>
         <a href="#contacts">Контакты</a>
       </nav>
@@ -373,6 +374,44 @@
       </div>
     </section>
 
+    <section id="materials" class="section section-materials">
+      <div class="wrap">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">ОГЭ-2027 · подборка</p>
+            <h2>Материалы к ОГЭ 2027</h2>
+            <p class="section-lead">Демоверсии, кодификаторы и тематические задания по восьми предметам.
+              Подборка опирается на утверждённые документы ФИПИ и обновления 2027 года.</p>
+          </div>
+          <a class="btn btn-primary" href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Демоверсии на ФИПИ</a>
+        </div>
+
+        <div class="oge-facts" aria-label="Состав подборки">
+          <div class="oge-fact"><b>8</b><span>предметов</span></div>
+          <div class="oge-fact"><b>32</b><span>материала</span></div>
+          <div class="oge-fact"><b>2027</b><span>демоверсии ФИПИ</span></div>
+        </div>
+
+        <div class="oge-layout">
+          <aside class="oge-changes card">
+            <p class="eyebrow">Что изменилось</p>
+            <h3>Главное об ОГЭ-2027</h3>
+            <ul id="oge-changes-list"></ul>
+            <p class="muted small">По утверждённым материалам ФИПИ. Перед экзаменом сверяйтесь с официальным сайтом.</p>
+          </aside>
+
+          <div class="oge-catalog">
+            <div class="chips" id="oge-subject-filters" aria-label="Предметы ОГЭ"></div>
+            <div class="oge-catalog-head">
+              <h3 id="oge-subject-title">Математика · ОГЭ-2027</h3>
+              <span class="muted small" id="oge-subject-count"></span>
+            </div>
+            <ul id="oge-materials" class="materials-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="about" class="section section-about">
       <div class="wrap">
         <p class="eyebrow">О проекте</p>
@@ -386,7 +425,7 @@
           <article class="feature">
             <span class="feature-num">02</span>
             <h3>Готовые материалы</h3>
-            <p>Конспекты, видео и задания уже есть — не хватает людей, с которыми их разбирать.</p>
+            <p>Конспекты, видео и задания к ОГЭ и ЕГЭ уже есть — не хватает людей, с которыми их разбирать.</p>
           </article>
           <article class="feature">
             <span class="feature-num">03</span>
