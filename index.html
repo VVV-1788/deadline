@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Deadline — компания для подготовки к экзаменам</title>
-  <meta name="description" content="Deadline собирает учеников в компании по предмету, уровню и времени. Подготовка по готовым материалам — без учителя и репетитора.">
+  <meta name="description" content="Deadline собирает учеников в компании по предмету, уровню и времени. Подбор, расписание занятий, трекер тем, чат и обратный отсчёт до экзамена — без учителя и репетитора.">
   <meta name="theme-color" content="#1A1D1A">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A1D1A'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='700' fill='%235AC98C' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
@@ -19,6 +19,7 @@
       <nav class="nav" aria-label="Основная навигация">
         <a href="#how">Как это работает</a>
         <a href="#app">Подобрать компанию</a>
+        <a href="#cabinet">Кабинет</a>
         <a href="#about">О проекте</a>
         <a href="#contacts">Контакты</a>
       </nav>
@@ -101,8 +102,8 @@
           </li>
           <li class="step">
             <span class="step-num">04</span>
-            <h3>Чат</h3>
-            <p>Общий чат, напоминания о занятиях и трекер прогресса.</p>
+            <h3>Кабинет</h3>
+            <p>Чат, расписание занятий, трекер тем и отсчёт до экзамена.</p>
           </li>
         </ol>
       </div>
@@ -191,6 +192,19 @@
                 <h3 id="results-title">Совпадения</h3>
                 <p id="results-sub" class="muted"></p>
               </div>
+              <div class="results-tools">
+                <label class="tool">
+                  <span>Сортировать</span>
+                  <select id="sort-mode">
+                    <option value="score">по совместимости</option>
+                    <option value="time">по времени</option>
+                    <option value="level">по уровню</option>
+                  </select>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="only-time"> только в моё время
+                </label>
+              </div>
               <ul id="matches" class="match-list"></ul>
               <div class="company-actions">
                 <button id="create-company" class="btn btn-primary" type="button" disabled>Создать компанию</button>
@@ -204,9 +218,157 @@
         <div id="my-companies" class="my-companies" hidden>
           <div class="my-companies__head">
             <h3>Мои компании</h3>
-            <button id="clear-companies" type="button" class="link">Очистить</button>
+            <div class="my-companies__actions">
+              <button id="export-companies" type="button" class="link">Экспорт</button>
+              <button id="import-companies" type="button" class="link">Импорт</button>
+              <input id="import-file" type="file" accept=".json,application/json" hidden>
+              <button id="clear-companies" type="button" class="link">Очистить</button>
+            </div>
           </div>
           <ul id="companies-list" class="companies-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="cabinet" class="section section-cabinet">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Личный кабинет · демо</p>
+          <h2>Всё для вашей компании</h2>
+          <p class="section-lead">Расписание занятий, трекер тем, чат и обратный отсчёт до экзамена.
+            Данные хранятся только в вашем браузере.</p>
+        </div>
+
+        <div id="invite-banner" class="invite-banner" hidden></div>
+
+        <div id="cabinet-empty" class="cabinet-empty">
+          <span class="results-empty__mark">D</span>
+          <h3>Кабинет появится после подбора</h3>
+          <p>Соберите компанию в разделе «Подобрать компанию» — здесь появятся расписание,
+            трекер тем, чат и обратный отсчёт до экзамена.</p>
+          <a class="btn btn-primary" href="#app">Подобрать компанию</a>
+        </div>
+
+        <div id="cabinet-body" class="cabinet" hidden>
+          <div class="cabinet-head card">
+            <div class="cabinet-head__main">
+              <div class="cabinet-code-row">
+                <span class="company-code company-code--light" id="cab-code"></span>
+                <span class="pill" id="cab-status"></span>
+              </div>
+              <h3 id="cab-title"></h3>
+              <p class="muted small" id="cab-meta"></p>
+              <div class="member-chips" id="cab-members"></div>
+            </div>
+            <div class="cabinet-head__actions">
+              <select id="company-switch" class="select-sm" aria-label="Выбрать компанию"></select>
+              <button class="btn btn-primary btn-sm" id="invite-btn" type="button">Пригласить по ссылке</button>
+            </div>
+          </div>
+
+          <div id="invite-box" class="invite-box" hidden>
+            <label for="invite-url">Ссылка-приглашение</label>
+            <div class="invite-row">
+              <input id="invite-url" type="text" readonly>
+              <button id="copy-invite" class="btn btn-primary btn-sm" type="button">Скопировать</button>
+            </div>
+            <p class="muted small">Откройте ссылку в другом браузере — компания подтянется в демо-кабинет.</p>
+          </div>
+
+          <div class="deadline-card">
+            <div class="deadline-days">
+              <span class="deadline-value" id="cd-days">—</span>
+              <span class="deadline-label">дней до экзамена</span>
+            </div>
+            <div class="deadline-side">
+              <label for="cd-date">Дата экзамена</label>
+              <input type="date" id="cd-date">
+              <p class="muted small" id="cd-note"></p>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Разделы кабинета">
+            <button class="tab is-active" type="button" role="tab" data-tab="overview" aria-selected="true" aria-controls="panel-overview">Обзор</button>
+            <button class="tab" type="button" role="tab" data-tab="schedule" aria-selected="false" aria-controls="panel-schedule">Расписание</button>
+            <button class="tab" type="button" role="tab" data-tab="progress" aria-selected="false" aria-controls="panel-progress">Прогресс</button>
+            <button class="tab" type="button" role="tab" data-tab="chat" aria-selected="false" aria-controls="panel-chat">Чат</button>
+            <button class="tab" type="button" role="tab" data-tab="materials" aria-selected="false" aria-controls="panel-materials">Материалы</button>
+          </div>
+
+          <div class="tab-panels">
+            <div class="tab-panel is-active" id="panel-overview" data-panel="overview" role="tabpanel">
+              <div class="kpi-grid">
+                <article class="kpi">
+                  <span class="kpi-label">Готовность</span>
+                  <b class="kpi-value" id="kpi-progress">0%</b>
+                  <div class="bar"><span id="kpi-progress-bar" style="width:0%"></span></div>
+                </article>
+                <article class="kpi">
+                  <span class="kpi-label">Темы</span>
+                  <b class="kpi-value" id="kpi-topics">0 / 0</b>
+                  <span class="kpi-note">отмечено в трекере</span>
+                </article>
+                <article class="kpi">
+                  <span class="kpi-label">Занятия</span>
+                  <b class="kpi-value" id="kpi-sessions">0</b>
+                  <span class="kpi-note">запланировано</span>
+                </article>
+                <article class="kpi">
+                  <span class="kpi-label">Материалы</span>
+                  <b class="kpi-value" id="kpi-materials">0 / 0</b>
+                  <span class="kpi-note">изучено</span>
+                </article>
+              </div>
+              <div class="next-session" id="next-session"></div>
+              <p class="overview-tip"><b>Совет.</b> Возьмите одну тему и одно занятие в неделю — так проще не бросить подготовку.</p>
+            </div>
+
+            <div class="tab-panel" id="panel-schedule" data-panel="schedule" role="tabpanel" hidden>
+              <form id="session-form" class="session-form">
+                <div class="field">
+                  <label for="s-date">Дата</label>
+                  <input type="date" id="s-date" required>
+                </div>
+                <div class="field">
+                  <label for="s-time">Время</label>
+                  <input type="time" id="s-time" value="18:00" required>
+                </div>
+                <div class="field">
+                  <label for="s-topic">Тема</label>
+                  <select id="s-topic"></select>
+                </div>
+                <button class="btn btn-primary" type="submit">Добавить занятие</button>
+              </form>
+              <ul id="sessions-list" class="session-list"></ul>
+            </div>
+
+            <div class="tab-panel" id="panel-progress" data-panel="progress" role="tabpanel" hidden>
+              <div class="progress-summary">
+                <div>
+                  <b id="progress-percent">0%</b>
+                  <span class="muted small"> тем отмечено</span>
+                </div>
+                <div class="bar"><span id="progress-bar" style="width:0%"></span></div>
+              </div>
+              <ul id="topics-list" class="topic-list"></ul>
+            </div>
+
+            <div class="tab-panel" id="panel-chat" data-panel="chat" role="tabpanel" hidden>
+              <div class="chat">
+                <ul id="chat-list" class="chat-list" aria-live="polite"></ul>
+                <form id="chat-form" class="chat-form">
+                  <input id="chat-input" type="text" maxlength="200" placeholder="Написать компании…" autocomplete="off" aria-label="Сообщение">
+                  <button class="btn btn-primary" type="submit">Отправить</button>
+                </form>
+                <p class="muted small">Демо-чат: сообщения и ответы участников хранятся только в браузере.</p>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="panel-materials" data-panel="materials" role="tabpanel" hidden>
+              <div class="chips" id="mat-filters"></div>
+              <ul id="materials-list" class="materials-list"></ul>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -230,6 +392,21 @@
             <span class="feature-num">03</span>
             <h3>Точный подбор</h3>
             <p>Предмет, цель, уровень и расписание — четыре параметра вместо сотни сообщений в чате.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">04</span>
+            <h3>Дедлайн-трекер</h3>
+            <p>Обратный отсчёт до экзамена и готовность компании по темам — видно, сколько осталось.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">05</span>
+            <h3>Расписание занятий</h3>
+            <p>Общее расписание с темами и напоминаниями: договорились — и занятие уже в календаре.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">06</span>
+            <h3>Приглашение по ссылке</h3>
+            <p>Код компании и ссылка-приглашение: новый участник попадает в кабинет в один клик.</p>
           </article>
         </div>
       </div>
