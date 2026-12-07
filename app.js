@@ -69,12 +69,20 @@
   const chatForm = $("chat-form");
   const chatInput = $("chat-input");
   const matFilters = $("mat-filters");
+  const matFilterLabel = $("mat-filter-label");
+  const matGroupHead = $("mat-group-head");
   const materialsList = $("materials-list");
   const ogeFilters = $("oge-subject-filters");
+  const ogeTaskFilters = $("oge-task-filters");
   const ogeSubjectTitle = $("oge-subject-title");
   const ogeSubjectCount = $("oge-subject-count");
+  const ogeGroupHead = $("oge-group-head");
   const ogeMaterials = $("oge-materials");
   const ogeChangesList = $("oge-changes-list");
+  const ogeFactSubjects = $("oge-fact-subjects");
+  const ogeFactGroups = $("oge-fact-groups");
+  const ogeFactMaterials = $("oge-fact-materials");
+  const openMaterialsBtn = $("open-materials");
   const tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
 
   let user = null;
@@ -84,6 +92,9 @@
   let currentTab = "overview";
   let matFilter = "Все";
   let ogeSubject = "Математика";
+  let ogeGroupId = "";
+  let cabinetGroupId = "";
+  let cabinetCode = "";
   let invite = null;
 
   try { activeCode = localStorage.getItem(ACTIVE_KEY) || ""; } catch (error) { activeCode = ""; }
@@ -188,8 +199,27 @@
     return SUBJECT_TOPICS[subject] || [];
   }
 
+  function ogeGroups(subject) {
+    return [OGE_DOCS_GROUP].concat(OGE_TASKS[subject] || []);
+  }
+
+  function ogeAllMaterials(subject) {
+    return ogeGroups(subject).reduce(function (all, group) {
+      return all.concat(group.materials);
+    }, []);
+  }
+
+  function defaultOgeGroupId(groups) {
+    const firstTaskGroup = groups.find(function (group) { return group.id !== "docs"; });
+    return (firstTaskGroup || groups[0]).id;
+  }
+
+  function groupLabel(group) {
+    return group.range || group.title;
+  }
+
   function materialsFor(subject, goal) {
-    if (goal === "ОГЭ" && OGE_MATERIALS[subject]) return OGE_MATERIALS[subject];
+    if (goal === "ОГЭ") return ogeAllMaterials(subject);
     return MATERIALS[subject] || [];
   }
 
@@ -503,7 +533,7 @@
     renderCompanyCard(company);
     renderCompanies();
     renderCabinet();
-    toast("Компания " + code + " создана");
+    toast("Компания " + code + " создана — материалы по предмету уже в кабинете");
   }
 
   function renderCompanyCard(company) {
@@ -534,7 +564,17 @@
     inviteLink.addEventListener("click", function () { copyText(buildInviteUrl(company), "Ссылка скопирована"); });
     actions.appendChild(inviteLink);
 
-    const open = el("a", "btn btn-primary", "Открыть кабинет");
+    const materials = el("button", "btn btn-primary", "Материалы по предмету");
+    materials.type = "button";
+    materials.addEventListener("click", function () {
+      setActive(company.code);
+      renderCabinet();
+      setTab("materials");
+      if (cabinet.scrollIntoView) cabinet.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    actions.appendChild(materials);
+
+    const open = el("a", "btn btn-outline", "Открыть кабинет");
     open.href = "#cabinet";
     open.addEventListener("click", function () {
       setActive(company.code);
@@ -562,6 +602,16 @@
       row.appendChild(info);
 
       const actions = el("div", "company-row-actions");
+
+      const materials = el("button", "link", "материалы");
+      materials.type = "button";
+      materials.addEventListener("click", function () {
+        setActive(company.code);
+        renderCabinet();
+        setTab("materials");
+        if (cabinet.scrollIntoView) cabinet.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      actions.appendChild(materials);
 
       const open = el("button", "link", "открыть");
       open.type = "button";
@@ -911,16 +961,104 @@
     return "tasks";
   }
 
-  function renderMaterials(company) {
-    const all = materialsFor(company.subject, company.goal);
+  function renderGroupHead(container, group, total) {
+    container.innerHTML = "";
+    if (!group) return;
+    const top = el("div", "materials-group-top");
+    if (group.range) top.appendChild(el("span", "oge-range", group.range));
+    top.appendChild(el("h4", "materials-group-title", group.title));
+    container.appendChild(top);
 
+    if (group.topics && group.topics.length) {
+      const topics = el("p", "oge-topics");
+      topics.appendChild(el("span", "oge-topics__label", "Темы: "));
+      topics.appendChild(document.createTextNode(group.topics.join(" · ")));
+      container.appendChild(topics);
+    }
+
+    if (total !== undefined) {
+      container.appendChild(el("p", "muted small", total + " " + plural(total, "материал", "материала", "материалов")));
+    }
+  }
+
+  function buildMaterialCard(company, material) {
+    const done = Boolean(company.materialsDone[material.title]);
+    const card = el("li", "material" + (done ? " is-done" : ""));
+
+    const top = el("div", "material-top");
+    top.appendChild(el("span", "material-type material-type--" + typeSlug(material.type), material.type));
+    top.appendChild(el("span", "material-time", material.minutes + " мин"));
+    card.appendChild(top);
+
+    card.appendChild(el("p", "material-title", material.title));
+    if (material.note) card.appendChild(el("p", "material-note", material.note));
+
+    if (material.url) {
+      const link = el("a", "link material-link", "Открыть на ФИПИ");
+      link.href = material.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      card.appendChild(link);
+    }
+
+    const toggle = el("button", "link material-toggle", done ? "Снять отметку" : "Отметить изученным");
+    toggle.type = "button";
+    toggle.addEventListener("click", function () {
+      updateCompany(company.code, function (item) {
+        if (item.materialsDone[material.title]) delete item.materialsDone[material.title];
+        else item.materialsDone[material.title] = true;
+        return item;
+      });
+      refreshCompanyViews();
+    });
+    card.appendChild(toggle);
+    return card;
+  }
+
+  function renderMaterials(company) {
+    materialsList.innerHTML = "";
+    materialsList.classList.toggle("materials-list--tasks", company.goal === "ОГЭ");
+    matFilters.innerHTML = "";
+    matGroupHead.innerHTML = "";
+    if (matFilterLabel) {
+      matFilterLabel.textContent = company.goal === "ОГЭ" ? "Темы заданий" : "Тип материала";
+    }
+
+    if (company.goal === "ОГЭ") {
+      const groups = ogeGroups(company.subject);
+      if (!groups.some(function (group) { return group.id === cabinetGroupId; })) {
+        cabinetGroupId = defaultOgeGroupId(groups);
+      }
+      const group = groups.find(function (item) { return item.id === cabinetGroupId; }) || groups[0];
+
+      groups.forEach(function (item) {
+        const active = item.id === group.id;
+        const button = el("button", "chip" + (active ? " is-active" : ""), groupLabel(item));
+        button.type = "button";
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+        button.addEventListener("click", function () {
+          cabinetGroupId = item.id;
+          renderMaterials(company);
+        });
+        matFilters.appendChild(button);
+      });
+
+      renderGroupHead(matGroupHead, group, group.materials.length);
+      materialsList.appendChild(el("li", "materials-hint",
+        "Подборка ОГЭ-2027 по темам заданий. Отмечайте изученное — прогресс попадёт в обзор."));
+      group.materials.forEach(function (material) {
+        materialsList.appendChild(buildMaterialCard(company, material));
+      });
+      return;
+    }
+
+    const all = materialsFor(company.subject, company.goal);
     const filters = ["Все"];
     all.forEach(function (material) {
       if (filters.indexOf(material.type) === -1) filters.push(material.type);
     });
     if (filters.indexOf(matFilter) === -1) matFilter = "Все";
 
-    matFilters.innerHTML = "";
     filters.forEach(function (type) {
       const button = el("button", "chip" + (matFilter === type ? " is-active" : ""), type);
       button.type = "button";
@@ -932,47 +1070,13 @@
     });
 
     const list = matFilter === "Все" ? all : all.filter(function (material) { return material.type === matFilter; });
-    materialsList.innerHTML = "";
-    if (company.goal === "ОГЭ") {
-      materialsList.appendChild(el("li", "materials-hint", "Подборка ОГЭ-2027: демоверсии ФИПИ и тематические задания. Отмечайте изученное — прогресс попадёт в обзор."));
-    }
     if (!list.length) {
       materialsList.appendChild(el("li", "muted", "Материалов этого типа пока нет."));
       return;
     }
 
     list.forEach(function (material) {
-      const done = Boolean(company.materialsDone[material.title]);
-      const card = el("li", "material" + (done ? " is-done" : ""));
-
-      const top = el("div", "material-top");
-      top.appendChild(el("span", "material-type material-type--" + typeSlug(material.type), material.type));
-      top.appendChild(el("span", "material-time", material.minutes + " мин"));
-      card.appendChild(top);
-
-      card.appendChild(el("p", "material-title", material.title));
-      if (material.note) card.appendChild(el("p", "material-note", material.note));
-
-      if (material.url) {
-        const link = el("a", "link material-link", "Открыть на ФИПИ");
-        link.href = material.url;
-        link.target = "_blank";
-        link.rel = "noopener";
-        card.appendChild(link);
-      }
-
-      const toggle = el("button", "link material-toggle", done ? "Снять отметку" : "Отметить изученным");
-      toggle.type = "button";
-      toggle.addEventListener("click", function () {
-        updateCompany(company.code, function (item) {
-          if (item.materialsDone[material.title]) delete item.materialsDone[material.title];
-          else item.materialsDone[material.title] = true;
-          return item;
-        });
-        refreshCompanyViews();
-      });
-      card.appendChild(toggle);
-      materialsList.appendChild(card);
+      materialsList.appendChild(buildMaterialCard(company, material));
     });
   }
 
@@ -1002,6 +1106,11 @@
 
     cabinet.hidden = false;
     cabinetEmpty.hidden = true;
+
+    if (company.code !== cabinetCode) {
+      cabinetCode = company.code;
+      cabinetGroupId = "";
+    }
 
     cabCode.textContent = company.code;
     cabStatus.textContent = company.joined ? "вы участник" : "организатор";
@@ -1078,9 +1187,22 @@
     });
   }
 
+  function renderOgeFacts() {
+    const subjects = Object.keys(OGE_TASKS);
+    const taskGroups = subjects.reduce(function (sum, subject) {
+      return sum + OGE_TASKS[subject].length;
+    }, 0);
+    const materials = subjects.reduce(function (sum, subject) {
+      return sum + ogeAllMaterials(subject).length;
+    }, 0);
+    if (ogeFactSubjects) ogeFactSubjects.textContent = String(subjects.length);
+    if (ogeFactGroups) ogeFactGroups.textContent = String(taskGroups);
+    if (ogeFactMaterials) ogeFactMaterials.textContent = String(materials);
+  }
+
   function renderOgeSection() {
     if (!ogeFilters || !ogeMaterials) return;
-    const subjects = Object.keys(OGE_MATERIALS);
+    const subjects = Object.keys(OGE_TASKS);
     if (!subjects.length) return;
     if (subjects.indexOf(ogeSubject) === -1) ogeSubject = subjects[0];
 
@@ -1092,19 +1214,42 @@
       button.setAttribute("aria-pressed", active ? "true" : "false");
       button.addEventListener("click", function () {
         ogeSubject = subject;
+        ogeGroupId = "";
         renderOgeSection();
       });
       ogeFilters.appendChild(button);
     });
 
-    const list = OGE_MATERIALS[ogeSubject] || [];
+    const groups = ogeGroups(ogeSubject);
+    if (!groups.some(function (group) { return group.id === ogeGroupId; })) {
+      ogeGroupId = defaultOgeGroupId(groups);
+    }
+    const group = groups.find(function (item) { return item.id === ogeGroupId; }) || groups[0];
+
+    ogeTaskFilters.innerHTML = "";
+    groups.forEach(function (item) {
+      const active = item.id === group.id;
+      const button = el("button", "chip chip--task" + (active ? " is-active" : ""), groupLabel(item));
+      button.type = "button";
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      button.addEventListener("click", function () {
+        ogeGroupId = item.id;
+        renderOgeSection();
+      });
+      ogeTaskFilters.appendChild(button);
+    });
+
+    const totalMaterials = ogeAllMaterials(ogeSubject).length;
     if (ogeSubjectTitle) ogeSubjectTitle.textContent = ogeSubject + " · ОГЭ-2027";
     if (ogeSubjectCount) {
-      ogeSubjectCount.textContent = list.length + " " + plural(list.length, "материал", "материала", "материалов");
+      ogeSubjectCount.textContent = groups.length + " " + plural(groups.length, "тема", "темы", "тем") +
+        " · " + totalMaterials + " " + plural(totalMaterials, "материал", "материала", "материалов");
     }
 
+    renderGroupHead(ogeGroupHead, group, group.materials.length);
+
     ogeMaterials.innerHTML = "";
-    list.forEach(function (material) {
+    group.materials.forEach(function (material) {
       ogeMaterials.appendChild(buildOgeCard(material));
     });
   }
@@ -1287,6 +1432,14 @@
     tab.addEventListener("click", function () { setTab(tab.dataset.tab); });
   });
 
+  if (openMaterialsBtn) {
+    openMaterialsBtn.addEventListener("click", function () {
+      setTab("materials");
+      const panel = document.getElementById("panel-materials");
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
   companySwitch.addEventListener("change", function () {
     setActive(companySwitch.value);
     inviteBox.hidden = true;
@@ -1400,6 +1553,7 @@
   renderCompanies();
   renderCabinet();
   renderOgeChanges();
+  renderOgeFacts();
   renderOgeSection();
   renderInviteBanner();
   renderQr();

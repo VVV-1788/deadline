@@ -263,6 +263,7 @@
             </div>
             <div class="cabinet-head__actions">
               <select id="company-switch" class="select-sm" aria-label="Выбрать компанию"></select>
+              <button class="btn btn-ghost btn-sm" id="open-materials" type="button">Материалы по предмету</button>
               <button class="btn btn-primary btn-sm" id="invite-btn" type="button">Пригласить по ссылке</button>
             </div>
           </div>
@@ -366,7 +367,9 @@
             </div>
 
             <div class="tab-panel" id="panel-materials" data-panel="materials" role="tabpanel" hidden>
+              <p id="mat-filter-label" class="materials-filter-label"></p>
               <div class="chips" id="mat-filters"></div>
+              <div id="mat-group-head" class="materials-group-head"></div>
               <ul id="materials-list" class="materials-list"></ul>
             </div>
           </div>
@@ -387,9 +390,9 @@
         </div>
 
         <div class="oge-facts" aria-label="Состав подборки">
-          <div class="oge-fact"><b>8</b><span>предметов</span></div>
-          <div class="oge-fact"><b>32</b><span>материала</span></div>
-          <div class="oge-fact"><b>2027</b><span>демоверсии ФИПИ</span></div>
+          <div class="oge-fact"><b id="oge-fact-subjects">8</b><span>предметов</span></div>
+          <div class="oge-fact"><b id="oge-fact-groups">34</b><span>темы заданий</span></div>
+          <div class="oge-fact"><b id="oge-fact-materials">126</b><span>материалов</span></div>
         </div>
 
         <div class="oge-layout">
@@ -406,7 +409,9 @@
               <h3 id="oge-subject-title">Математика · ОГЭ-2027</h3>
               <span class="muted small" id="oge-subject-count"></span>
             </div>
-            <ul id="oge-materials" class="materials-list"></ul>
+            <div class="chips chips--tasks" id="oge-task-filters" aria-label="Темы заданий"></div>
+            <div id="oge-group-head" class="oge-group-head"></div>
+            <ul id="oge-materials" class="materials-list materials-list--tasks"></ul>
           </div>
         </div>
       </div>

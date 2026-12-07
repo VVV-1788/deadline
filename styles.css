@@ -1237,3 +1237,53 @@ input[type="date"]:focus, input[type="time"]:focus {
   .oge-changes { order: 2; }
   .oge-catalog { order: 1; }
 }
+
+/* ---------- задачи и темы материалов ---------- */
+.chips--tasks {
+  margin-top: -2px;
+  margin-bottom: 18px;
+}
+.chip--task { padding: 6px 11px; font-size: 12px; }
+.oge-group-head, .materials-group-head { margin: 4px 0 14px; }
+.materials-group-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+.oge-range {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-d);
+  background: var(--pale);
+  border: 1px solid #D6E8DE;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.materials-group-title {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -.01em;
+}
+.oge-topics {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.oge-topics__label { color: var(--ink); font-weight: 700; }
+.materials-filter-label {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--muted-2);
+}
+
+.materials-list--tasks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .materials-list--tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .materials-list--tasks { grid-template-columns: 1fr; }
+}
