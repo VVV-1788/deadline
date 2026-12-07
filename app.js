@@ -77,11 +77,13 @@
   const ogeSubjectTitle = $("oge-subject-title");
   const ogeSubjectCount = $("oge-subject-count");
   const ogeGroupHead = $("oge-group-head");
+  const ogeSources = $("oge-sources");
   const ogeMaterials = $("oge-materials");
   const ogeChangesList = $("oge-changes-list");
   const ogeFactSubjects = $("oge-fact-subjects");
   const ogeFactGroups = $("oge-fact-groups");
   const ogeFactMaterials = $("oge-fact-materials");
+  const matSources = $("mat-sources");
   const openMaterialsBtn = $("open-materials");
   const tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
 
@@ -1020,6 +1022,10 @@
     materialsList.classList.toggle("materials-list--tasks", company.goal === "ОГЭ");
     matFilters.innerHTML = "";
     matGroupHead.innerHTML = "";
+    if (matSources) {
+      matSources.innerHTML = "";
+      matSources.hidden = true;
+    }
     if (matFilterLabel) {
       matFilterLabel.textContent = company.goal === "ОГЭ" ? "Темы заданий" : "Тип материала";
     }
@@ -1044,6 +1050,7 @@
       });
 
       renderGroupHead(matGroupHead, group, group.materials.length);
+      renderSources(matSources, company.subject, group);
       materialsList.appendChild(el("li", "materials-hint",
         "Подборка ОГЭ-2027 по темам заданий. Отмечайте изученное — прогресс попадёт в обзор."));
       group.materials.forEach(function (material) {
@@ -1187,6 +1194,47 @@
     });
   }
 
+  function groupSources(subject, group) {
+    const subjectSources = OGE_SUBJECT_SOURCES[subject] || {};
+    const links = [
+      { name: "ФИПИ", title: "Открытый банк заданий", url: OGE_SOURCES.fipiBank.url },
+      { name: "Решу ОГЭ", title: "Каталог заданий по темам", url: subjectSources.trainer },
+      { name: "Умскул", title: "Кодификатор ОГЭ-2027", url: subjectSources.codifier },
+      { name: "Умскул", title: "Пробники ОГЭ-2027", url: subjectSources.probniki },
+      {
+        name: "ИнтернетУрок",
+        title: (group && group.lessonsLabel) || subjectSources.lessonsLabel || "Видеоуроки по предмету",
+        url: (group && group.lessons) || subjectSources.lessons
+      }
+    ];
+    if (group && group.id === "docs") {
+      links.push({ name: "ФИПИ", title: "Демоверсии и кодификаторы", url: OGE_FIPI_URL });
+    }
+    return links.filter(function (link) { return Boolean(link.url); });
+  }
+
+  function renderSources(container, subject, group) {
+    if (!container) return;
+    container.innerHTML = "";
+    const links = groupSources(subject, group);
+    container.hidden = !links.length;
+    if (!links.length) return;
+
+    container.appendChild(el("p", "sources__label", "Источники по теме задания"));
+    const list = el("div", "source-list");
+    links.forEach(function (item) {
+      const link = el("a", "source-link");
+      link.href = item.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.appendChild(el("span", "source-name", item.name));
+      link.appendChild(el("span", "source-title", item.title));
+      link.appendChild(el("span", "source-arrow", "↗"));
+      list.appendChild(link);
+    });
+    container.appendChild(list);
+  }
+
   function renderOgeFacts() {
     const subjects = Object.keys(OGE_TASKS);
     const taskGroups = subjects.reduce(function (sum, subject) {
@@ -1247,6 +1295,7 @@
     }
 
     renderGroupHead(ogeGroupHead, group, group.materials.length);
+    renderSources(ogeSources, ogeSubject, group);
 
     ogeMaterials.innerHTML = "";
     group.materials.forEach(function (material) {

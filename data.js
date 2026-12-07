@@ -153,12 +153,14 @@ function ogeTaskMaterials(title, topics, minutes) {
   ];
 }
 
-function ogeGroup(id, range, title, topics, minutes) {
+function ogeGroup(id, range, title, topics, minutes, options) {
   return {
     id: id,
     range: range,
     title: title,
     topics: topics,
+    lessons: options && options.lessons ? options.lessons : "",
+    lessonsLabel: options && options.lessonsLabel ? options.lessonsLabel : "",
     materials: ogeTaskMaterials(title, topics, minutes)
   };
 }
@@ -181,7 +183,10 @@ const OGE_TASKS = {
   "Математика": [
     ogeGroup("m-1-5", "1–5", "Практико-ориентированные задачи", ["План участка", "Тарифы", "Шины", "Печь"], 25),
     ogeGroup("m-6-14", "6–14", "Алгебра, уравнения и функции", ["Числа и вычисления", "Уравнения", "Неравенства", "Функции и графики"], 30),
-    ogeGroup("m-15-19", "15–19", "Геометрия", ["Треугольники", "Четырёхугольники", "Окружность", "Векторы"], 30),
+    ogeGroup("m-15-19", "15–19", "Геометрия", ["Треугольники", "Четырёхугольники", "Окружность", "Векторы"], 30, {
+      lessons: "https://interneturok.ru/h/biblioteka/geometriia/9-klass",
+      lessonsLabel: "Видеоуроки: геометрия"
+    }),
     ogeGroup("m-20-25", "20–25", "Развёрнутые решения", ["Алгебраические задачи", "Геометрические задачи", "Доказательства"], 40)
   ],
   "Русский": [
@@ -228,6 +233,74 @@ const OGE_TASKS = {
     ogeGroup("b-data", "", "Работа с данными", ["Таблицы", "Схемы", "Графики", "Эксперимент"], 25),
     ogeGroup("b-22-26", "22–26", "Развёрнутые ответы", ["Анализ текста", "Обоснование", "Вывод"], 35)
   ]
+};
+
+/* Проверенные внешние источники для подготовки к ОГЭ-2027. */
+const OGE_SOURCES = {
+  fipiBank: {
+    name: "ФИПИ",
+    title: "Открытый банк заданий ОГЭ",
+    url: "https://fipi.ru/oge/otkrytyy-bank-zadaniy-oge"
+  }
+};
+
+const OGE_SUBJECT_SOURCES = {
+  "Математика": {
+    trainer: "https://math-oge.sdamgia.ru/prob_catalog",
+    codifier: "https://umschool.net/journal/oge/kodifikator-oge-po-matematike-2027-chto-eto-i-kak-im-polzovatsya/",
+    probniki: "https://umschool.net/free/probniki/oge/matematika/",
+    lessons: "https://interneturok.ru/h/biblioteka/algebra/9-klass",
+    lessonsLabel: "Видеоуроки: алгебра"
+  },
+  "Русский": {
+    trainer: "https://rus-oge.sdamgia.ru/prob_catalog",
+    codifier: "https://umschool.net/journal/oge/kodifikator-oge-po-russkomu-yazyku-2027-chto-eto-i-kak-im-polzovatsya/",
+    probniki: "https://umschool.net/free/probniki/oge/russian/",
+    lessons: "https://interneturok.ru/h/biblioteka/russkii-iazyk/9-klass",
+    lessonsLabel: "Видеоуроки по русскому языку"
+  },
+  "Английский": {
+    trainer: "https://en-oge.sdamgia.ru/prob_catalog",
+    codifier: "https://umschool.net/journal/oge/kodifikator-oge-po-anglijskomu-yazyku-2027-chto-eto-i-kak-im-polzovatsya/",
+    probniki: "https://umschool.net/free/probniki/oge/english/",
+    lessons: "https://interneturok.ru/h/biblioteka/angliiskii-iazyk/9-klass",
+    lessonsLabel: "Видеоуроки по английскому"
+  },
+  "Физика": {
+    trainer: "https://phys-oge.sdamgia.ru/prob_catalog",
+    codifier: "https://umschool.net/journal/oge/kodifikator-oge-po-fizike-2027-chto-eto-i-kak-im-polzovatsya/",
+    probniki: "https://umschool.net/free/probniki/oge/physics/",
+    lessons: "https://interneturok.ru/h/biblioteka/fizika/9-klass",
+    lessonsLabel: "Видеоуроки по физике"
+  },
+  "Информатика": {
+    trainer: "https://inf-oge.sdamgia.ru/prob_catalog",
+    codifier: "https://umschool.net/journal/oge/kodifikator-oge-po-informatike-2027-chto-eto-i-kak-im-polzovatsya/",
+    probniki: "https://umschool.net/free/probniki/oge/informatics/",
+    lessons: "https://interneturok.ru/h/biblioteka/informatika/9-klass",
+    lessonsLabel: "Видеоуроки по информатике"
+  },
+  "История": {
+    trainer: "https://hist-oge.sdamgia.ru/prob_catalog",
+    codifier: "https://umschool.net/journal/oge/kodifikator-oge-po-istorii-2027-chto-eto-i-kak-im-polzovatsya/",
+    probniki: "https://umschool.net/free/probniki/oge/history/",
+    lessons: "https://interneturok.ru/h/biblioteka/istoriia/9-klass",
+    lessonsLabel: "Видеоуроки по истории"
+  },
+  "Химия": {
+    trainer: "https://chem-oge.sdamgia.ru/prob_catalog",
+    codifier: "https://umschool.net/journal/oge/kodifikator-oge-po-himii-2027-chto-eto-i-kak-im-polzovatsya/",
+    probniki: "https://umschool.net/free/probniki/oge/chemistry/",
+    lessons: "https://interneturok.ru/h/biblioteka/khimiia/9-klass",
+    lessonsLabel: "Видеоуроки по химии"
+  },
+  "Биология": {
+    trainer: "https://bio-oge.sdamgia.ru/prob_catalog",
+    codifier: "https://umschool.net/journal/oge/kodifikator-oge-po-biologii-2027-chto-eto-i-kak-im-polzovatsya/",
+    probniki: "https://umschool.net/free/probniki/oge/biology/",
+    lessons: "https://interneturok.ru/h/biblioteka/biologiia/9-klass",
+    lessonsLabel: "Видеоуроки по биологии"
+  }
 };
 
 /* Главные изменения ОГЭ-2027 по утверждённым материалам ФИПИ. */
