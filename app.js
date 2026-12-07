@@ -440,7 +440,7 @@
     side.appendChild(el("span", "", "совместимость"));
 
     const isPicked = picked.has(student.name);
-    const pick = el("button", "match-pick", isPicked ? "В компании" : "Пригласить");
+    const pick = el("button", "match-pick", isPicked ? "В группе" : "Пригласить");
     pick.type = "button";
     pick.setAttribute("aria-pressed", isPicked ? "true" : "false");
     pick.addEventListener("click", function () { togglePick(student, item, pick); });
@@ -475,7 +475,7 @@
     }
 
     resultsTitle.textContent = "Нашли " + list.length + " " + plural(list.length, "совпадение", "совпадения", "совпадений");
-    resultsSub.textContent = "Отметьте 1–3 учеников, чтобы собрать компанию. Нажмите на «Почему N%?», чтобы увидеть расчёт.";
+    resultsSub.textContent = "Отметьте 1–3 учеников, чтобы собрать группу. Нажмите на «Почему N%?», чтобы увидеть расчёт.";
 
     list.forEach(function (student) {
       matchesList.appendChild(buildMatchItem(student));
@@ -493,12 +493,12 @@
       button.textContent = "Пригласить";
       button.setAttribute("aria-pressed", "false");
     } else if (picked.size >= 3) {
-      toast("В компании максимум 4 ученика — включая вас");
+      toast("В группе максимум 4 ученика — включая вас");
       return;
     } else {
       picked.add(student.name);
       item.classList.add("is-picked");
-      button.textContent = "В компании";
+      button.textContent = "В группе";
       button.setAttribute("aria-pressed", "true");
     }
     updateCompanyButton();
@@ -507,7 +507,7 @@
   function updateCompanyButton() {
     const total = picked.size;
     createBtn.disabled = total < 1;
-    createBtn.textContent = total ? "Создать компанию (" + total + " + вы)" : "Создать компанию";
+    createBtn.textContent = total ? "Создать группу (" + total + " + вы)" : "Создать группу";
     pickedCount.textContent = total ? "Отмечено: " + total : "Отметьте хотя бы одного ученика";
   }
 
@@ -541,14 +541,14 @@
     renderCompanyCard(company);
     renderCompanies();
     renderCabinet();
-    toast("Компания " + code + " создана — материалы по предмету уже в кабинете");
+    toast("Группа " + code + " создана — материалы по предмету уже в кабинете");
   }
 
   function renderCompanyCard(company) {
     companyCard.innerHTML = "";
     companyCard.hidden = false;
 
-    companyCard.appendChild(el("h3", "", "Компания создана"));
+    companyCard.appendChild(el("h3", "", "Группа создана"));
     companyCard.appendChild(el("span", "company-code", company.code));
     companyCard.appendChild(el("p", "", company.subject + " · " + company.goal + " · " + company.time));
 
@@ -648,7 +648,7 @@
         companyCard.hidden = true;
         renderCompanies();
         renderCabinet();
-        toast("Компания " + company.code + " удалена");
+        toast("Группа " + company.code + " удалена");
       });
       actions.appendChild(remove);
 
@@ -710,7 +710,7 @@
 
     const text = el("div", "invite-banner__text");
     text.appendChild(el("p", "eyebrow eyebrow-light", "Приглашение"));
-    text.appendChild(el("h3", "", "Вас пригласили в компанию " + invite.code));
+    text.appendChild(el("h3", "", "Вас пригласили в группу " + invite.code));
     text.appendChild(el("p", "invite-banner__meta", invite.subject + " · " + invite.goal + " · " + invite.level + " · " + invite.time));
     text.appendChild(el("p", "invite-banner__members", "Участники: " + (invite.members.length ? invite.members.join(", ") : "пока никого")));
     inviteBanner.appendChild(text);
@@ -738,7 +738,7 @@
 
     if (existing) {
       setActive(existing.code);
-      toast("Вы уже в компании " + existing.code);
+      toast("Вы уже в группе " + existing.code);
     } else {
       const profile = readProfile();
       const me = (user && user.name) || (profile && profile.name) || "";
@@ -751,14 +751,14 @@
       if (!company.examDate) company.examDate = defaultExamDate(company.goal);
       company.messages = company.messages.concat([{
         author: "Deadline",
-        text: "Вы присоединились к компании " + company.code + ". Договоритесь о первом занятии!",
+        text: "Вы присоединились к группе " + company.code + ". Договоритесь о первом занятии!",
         ts: Date.now(),
         me: false
       }]);
       list.unshift(company);
       writeCompanies(list);
       setActive(company.code);
-      toast("Вы присоединились к компании " + company.code);
+      toast("Вы присоединились к группе " + company.code);
     }
 
     invite = null;
@@ -1182,7 +1182,7 @@
       link.rel = "noopener";
       card.appendChild(link);
     } else {
-      const link = el("a", "link", "Разобрать в компании");
+      const link = el("a", "link", "Разобрать в группе");
       link.href = "#app";
       card.appendChild(link);
     }
@@ -1386,7 +1386,7 @@
     link.click();
     link.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-    toast("Файл с компаниями скачан");
+    toast("Файл с группами скачан");
   }
 
   function importCompanies(file) {
@@ -1403,13 +1403,13 @@
           added += 1;
         });
         if (!added) {
-          toast("Новых компаний в файле нет");
+          toast("Новых групп в файле нет");
           return;
         }
         writeCompanies(existing);
         renderCompanies();
         renderCabinet();
-        toast("Импортировано компаний: " + added);
+        toast("Импортировано групп: " + added);
       } catch (error) {
         toast("Не удалось прочитать файл");
       } finally {
@@ -1510,7 +1510,7 @@
     companyCard.hidden = true;
     renderCompanies();
     renderCabinet();
-    toast("Список компаний очищен");
+    toast("Список групп очищён");
   });
 
   exportBtn.addEventListener("click", exportCompanies);

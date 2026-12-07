@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Deadline — компания для подготовки к экзаменам</title>
-  <meta name="description" content="Deadline собирает учеников в компании по предмету, уровню и времени. Подбор, расписание, трекер тем, чат и обратный отсчёт до экзамена. Материалы к ОГЭ-2027 и ЕГЭ.">
+  <title>Deadline — группы для подготовки к экзаменам</title>
+  <meta name="description" content="Deadline собирает учеников в группы по предмету, уровню и времени. Подбор, расписание, трекер тем, чат и обратный отсчёт до экзамена. Материалы к ОГЭ-2027 и ЕГЭ.">
   <meta name="theme-color" content="#1A1D1A">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A1D1A'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='700' fill='%235AC98C' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
@@ -21,7 +21,7 @@
       </a>
       <nav class="nav" aria-label="Основная навигация">
         <a href="#how">Как это работает</a>
-        <a href="#app">Подобрать компанию</a>
+        <a href="#app">Подобрать группу</a>
         <a href="#cabinet">Кабинет</a>
         <a href="#materials">Материалы</a>
         <a href="#about">О проекте</a>
@@ -29,7 +29,7 @@
       </nav>
       <div class="header-actions">
         <a class="btn btn-ghost btn-sm" href="#contacts">QR-код</a>
-        <a class="btn btn-primary btn-sm" href="#app">Найти компанию</a>
+        <a class="btn btn-primary btn-sm" href="#app">Найти группу</a>
       </div>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Открыть меню">
         <span class="nav-toggle__bar"></span>
@@ -39,7 +39,7 @@
     </div>
     <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация" aria-hidden="true">
       <a href="#how">Как это работает</a>
-      <a href="#app">Подобрать компанию</a>
+      <a href="#app">Подобрать группу</a>
       <a href="#cabinet">Кабинет</a>
       <a href="#materials">Материалы</a>
       <a href="#about">О проекте</a>
@@ -51,12 +51,12 @@
     <section class="hero">
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow eyebrow-light">EdTech · предзащита 2026</p>
-          <h1>Учиться вместе проще, когда есть компания</h1>
-          <p class="lead">Deadline собирает учеников в компании по предмету, уровню и времени.
+          <p class="eyebrow eyebrow-light">Совместная подготовка · 2026</p>
+          <h1>Учиться вместе проще, когда есть своя группа</h1>
+          <p class="lead">Deadline собирает учеников в группы по предмету, уровню и времени.
             Готовые материалы — без учителя и репетитора.</p>
           <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" href="#app">Подобрать компанию</a>
+            <a class="btn btn-primary btn-lg" href="#app">Подобрать группу</a>
             <a class="btn btn-outline btn-lg" href="#how">Как это работает</a>
           </div>
           <dl class="stats">
@@ -69,8 +69,8 @@
               <dd>хотят вместе</dd>
             </div>
             <div class="stat">
-              <dt><span class="stat-number" data-count="1905" data-format="space">1 905</span></dt>
-              <dd>запросов в месяц</dd>
+              <dt><span class="stat-number" data-count="50">50</span></dt>
+              <dd>учеников в опросе</dd>
             </div>
           </dl>
         </div>
@@ -78,7 +78,7 @@
         <div class="hero-card" aria-hidden="true">
           <div class="match-card">
             <div class="match-card__head">
-              <span class="pulse"></span> Компания найдена
+              <span class="pulse"></span> Группа найдена
             </div>
             <div class="avatars">
               <span class="avatar">АК</span>
@@ -100,7 +100,7 @@
     <section id="how" class="section">
       <div class="wrap">
         <p class="eyebrow">Как это работает</p>
-        <h2>Четыре шага до компании</h2>
+        <h2>Четыре шага до группы</h2>
         <ol class="steps">
           <li class="step">
             <span class="step-num">01</span>
@@ -114,7 +114,7 @@
           </li>
           <li class="step">
             <span class="step-num">03</span>
-            <h3>Компания</h3>
+            <h3>Группа</h3>
             <p>Вы и 1–3 ученика с похожими целями и расписанием.</p>
           </li>
           <li class="step">
@@ -131,7 +131,7 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">alpha · демо-подбор</p>
-            <h2>Собери компанию за 30 секунд</h2>
+            <h2>Собери группу за 30 секунд</h2>
             <p class="section-lead">Анкета и алгоритм работают прямо в браузере: данные никуда не отправляются,
               подбор идёт по 14 тестовым анкетам.</p>
           </div>
@@ -193,7 +193,7 @@
               </select>
               <p class="field-error" data-error-for="time"></p>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Подобрать компанию</button>
+            <button type="submit" class="btn btn-primary btn-block">Подобрать группу</button>
             <p class="form-note">Демо-версия: подбор по тестовым анкетам, без регистрации.</p>
           </form>
 
@@ -224,7 +224,7 @@
               </div>
               <ul id="matches" class="match-list"></ul>
               <div class="company-actions">
-                <button id="create-company" class="btn btn-primary" type="button" disabled>Создать компанию</button>
+                <button id="create-company" class="btn btn-primary" type="button" disabled>Создать группу</button>
                 <span id="picked-count" class="muted small"></span>
               </div>
               <div id="company-card" class="company-card" hidden></div>
@@ -234,7 +234,7 @@
 
         <div id="my-companies" class="my-companies" hidden>
           <div class="my-companies__head">
-            <h3>Мои компании</h3>
+            <h3>Мои группы</h3>
             <div class="my-companies__actions">
               <button id="export-companies" type="button" class="link">Экспорт</button>
               <button id="import-companies" type="button" class="link">Импорт</button>
@@ -251,7 +251,7 @@
       <div class="wrap">
         <div class="section-head">
           <p class="eyebrow">Личный кабинет · демо</p>
-          <h2>Всё для вашей компании</h2>
+          <h2>Всё для вашей группы</h2>
           <p class="section-lead">Расписание занятий, трекер тем, чат и обратный отсчёт до экзамена.
             Данные хранятся только в вашем браузере.</p>
         </div>
@@ -261,9 +261,9 @@
         <div id="cabinet-empty" class="cabinet-empty">
           <span class="results-empty__mark">D</span>
           <h3>Кабинет появится после подбора</h3>
-          <p>Соберите компанию в разделе «Подобрать компанию» — здесь появятся расписание,
+          <p>Соберите группу в разделе «Подобрать группу» — здесь появятся расписание,
             трекер тем, чат и обратный отсчёт до экзамена.</p>
-          <a class="btn btn-primary" href="#app">Подобрать компанию</a>
+          <a class="btn btn-primary" href="#app">Подобрать группу</a>
         </div>
 
         <div id="cabinet-body" class="cabinet" hidden>
@@ -278,7 +278,7 @@
               <div class="member-chips" id="cab-members"></div>
             </div>
             <div class="cabinet-head__actions">
-              <select id="company-switch" class="select-sm" aria-label="Выбрать компанию"></select>
+              <select id="company-switch" class="select-sm" aria-label="Выбрать группу"></select>
               <button class="btn btn-ghost btn-sm" id="open-materials" type="button">Материалы по предмету</button>
               <button class="btn btn-primary btn-sm" id="invite-btn" type="button">Пригласить по ссылке</button>
             </div>
@@ -290,7 +290,7 @@
               <input id="invite-url" type="text" readonly>
               <button id="copy-invite" class="btn btn-primary btn-sm" type="button">Скопировать</button>
             </div>
-            <p class="muted small">Откройте ссылку в другом браузере — компания подтянется в демо-кабинет.</p>
+            <p class="muted small">Откройте ссылку в другом браузере — группа подтянется в демо-кабинет.</p>
           </div>
 
           <div class="deadline-card">
@@ -375,7 +375,7 @@
               <div class="chat">
                 <ul id="chat-list" class="chat-list" aria-live="polite"></ul>
                 <form id="chat-form" class="chat-form">
-                  <input id="chat-input" type="text" maxlength="200" placeholder="Написать компании…" autocomplete="off" aria-label="Сообщение">
+                  <input id="chat-input" type="text" maxlength="200" placeholder="Написать группе…" autocomplete="off" aria-label="Сообщение">
                   <button class="btn btn-primary" type="submit">Отправить</button>
                 </form>
                 <p class="muted small">Демо-чат: сообщения и ответы участников хранятся только в браузере.</p>
@@ -445,7 +445,7 @@
           <article class="feature">
             <span class="feature-num">01</span>
             <h3>Только ученики</h3>
-            <p>Никаких групп с учителем: компания сверстников, которые готовятся по тем же материалам.</p>
+            <p>Без учителя: группа сверстников, которые готовятся по тем же материалам.</p>
           </article>
           <article class="feature">
             <span class="feature-num">02</span>
@@ -460,7 +460,7 @@
           <article class="feature">
             <span class="feature-num">04</span>
             <h3>Дедлайн-трекер</h3>
-            <p>Обратный отсчёт до экзамена и готовность компании по темам — видно, сколько осталось.</p>
+            <p>Обратный отсчёт до экзамена и готовность группы по темам — видно, сколько осталось.</p>
           </article>
           <article class="feature">
             <span class="feature-num">05</span>
@@ -470,7 +470,7 @@
           <article class="feature">
             <span class="feature-num">06</span>
             <h3>Приглашение по ссылке</h3>
-            <p>Код компании и ссылка-приглашение: новый участник попадает в кабинет в один клик.</p>
+            <p>Код группы и ссылка-приглашение: новый участник попадает в кабинет в один клик.</p>
           </article>
         </div>
       </div>
@@ -482,9 +482,9 @@
           <p class="eyebrow">Контакты</p>
           <h2>Команда проекта</h2>
           <dl class="people">
-            <div><dt>Авторы</dt><dd>Жигалов Владислав, Мантуров Максим</dd></div>
+            <div><dt>Выполнили</dt><dd>Жигалов Владислав, Мантуров Максим</dd></div>
             <div><dt>Руководитель</dt><dd>Вериженко Снежана Михайловна</dd></div>
-            <div><dt>Школа</dt><dd>ГБОУ № 1788</dd></div>
+            <div><dt>Школа</dt><dd>ГБОУ «Школа № 1788»</dd></div>
             <div><dt>Почта</dt><dd><a href="mailto:galya.zhigalova.91@inbox.ru">galya.zhigalova.91@inbox.ru</a></dd></div>
           </dl>
         </div>
@@ -501,7 +501,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>© 2026 Deadline · ГБОУ № 1788</span>
+      <span>© 2026 Deadline · ГБОУ «Школа № 1788»</span>
       <a class="link" href="#contacts">QR-код сайта</a>
     </div>
   </footer>
