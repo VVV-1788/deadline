@@ -34,6 +34,9 @@
   const importFile = $("import-file");
   const qrLive = $("qr-live");
   const qrStatic = $("qr-static");
+  const navToggle = $("nav-toggle");
+  const mobileNav = $("mobile-nav");
+  const backToTop = $("back-to-top");
 
   const inviteBanner = $("invite-banner");
   const cabinetEmpty = $("cabinet-empty");
@@ -477,6 +480,9 @@
     list.forEach(function (student) {
       matchesList.appendChild(buildMatchItem(student));
     });
+    Array.prototype.forEach.call(matchesList.children, function (item, index) {
+      item.style.animationDelay = Math.min(index * 45, 180) + "ms";
+    });
     updateCompanyButton();
   }
 
@@ -891,7 +897,7 @@
           item.sessions = item.sessions.filter(function (entry) { return entry.id !== session.id; });
           return item;
         });
-        refreshCompanyViews();
+        refreshCompanyViews(["overview", "sessions"]);
         toast("Занятие удалено");
       });
       row.appendChild(remove);
@@ -1011,7 +1017,7 @@
         else item.materialsDone[material.title] = true;
         return item;
       });
-      refreshCompanyViews();
+      refreshCompanyViews(["overview", "materials"]);
     });
     card.appendChild(toggle);
     return card;
@@ -1087,14 +1093,15 @@
     });
   }
 
-  function refreshCompanyViews() {
+  function refreshCompanyViews(parts) {
     const company = currentCompany();
     if (!company) return;
-    renderOverview(company);
-    renderSessions(company);
-    renderProgress(company);
-    renderChat(company);
-    renderMaterials(company);
+    const wanted = function (name) { return !parts || parts.indexOf(name) !== -1; };
+    if (wanted("overview")) renderOverview(company);
+    if (wanted("sessions")) renderSessions(company);
+    if (wanted("progress")) renderProgress(company);
+    if (wanted("chat")) renderChat(company);
+    if (wanted("materials")) renderMaterials(company);
   }
 
   function renderCabinet() {
@@ -1303,10 +1310,15 @@
     });
   }
 
-  /* ---------- QR ---------- */
+  /* ---------- QR (загружается только при подходе к контактам) ---------- */
+
+  let qrLoading = false;
 
   function renderQr() {
-    if (!qrLive || typeof QRCode === "undefined") return;
+    if (!qrLive || typeof QRCode === "undefined") {
+      if (qrStatic) qrStatic.hidden = false;
+      return;
+    }
     try {
       qrLive.innerHTML = "";
       new QRCode(qrLive, {
@@ -1321,6 +1333,39 @@
     } catch (error) {
       if (qrStatic) qrStatic.hidden = false;
     }
+  }
+
+  function loadQrLibrary() {
+    if (typeof QRCode !== "undefined") {
+      renderQr();
+      return;
+    }
+    if (qrLoading) return;
+    qrLoading = true;
+    const script = document.createElement("script");
+    script.src = "qrcode.min.js";
+    script.async = true;
+    script.onload = renderQr;
+    script.onerror = function () {
+      if (qrStatic) qrStatic.hidden = false;
+    };
+    document.head.appendChild(script);
+  }
+
+  function setupQr() {
+    if (!qrLive) return;
+    const target = document.getElementById("contacts") || qrLive;
+    if (!("IntersectionObserver" in window)) {
+      loadQrLibrary();
+      return;
+    }
+    const observer = new IntersectionObserver(function (entries) {
+      if (entries.some(function (entry) { return entry.isIntersecting; })) {
+        observer.disconnect();
+        loadQrLibrary();
+      }
+    }, { rootMargin: "400px 0px" });
+    observer.observe(target);
   }
 
   /* ---------- export / import ---------- */
@@ -1538,7 +1583,7 @@
       item.sessions.push(session);
       return item;
     });
-    refreshCompanyViews();
+    refreshCompanyViews(["overview", "sessions"]);
     sDate.value = defaultSessionDate();
     toast("Занятие добавлено: " + formatDate(session.date));
   });
@@ -1595,6 +1640,157 @@
     }, 1100 + Math.random() * 700);
   }
 
+  /* ---------- interface behaviour ---------- */
+
+  function setupNavigation() {
+    const header = document.querySelector(".site-header");
+    const links = Array.prototype.slice.call(document.querySelectorAll(".nav a, .mobile-nav a"));
+    const sections = ["how", "app", "cabinet", "materials", "about", "contacts"]
+      .map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
+
+    if (navToggle && mobileNav) {
+      const closeMenu = function () {
+        navToggle.classList.remove("is-open");
+        mobileNav.classList.remove("is-open");
+        navToggle.setAttribute("aria-expanded", "false");
+        mobileNav.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("menu-open");
+      };
+      const openMenu = function () {
+        navToggle.classList.add("is-open");
+        mobileNav.classList.add("is-open");
+        navToggle.setAttribute("aria-expanded", "true");
+        mobileNav.setAttribute("aria-hidden", "false");
+        document.body.classList.add("menu-open");
+      };
+
+      navToggle.addEventListener("click", function (event) {
+        event.stopPropagation();
+        if (mobileNav.classList.contains("is-open")) closeMenu();
+        else openMenu();
+      });
+      mobileNav.addEventListener("click", function (event) {
+        if (event.target.closest && event.target.closest("a")) closeMenu();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeMenu();
+      });
+      document.addEventListener("click", function (event) {
+        if (!mobileNav.classList.contains("is-open")) return;
+        if (mobileNav.contains(event.target) || navToggle.contains(event.target)) return;
+        closeMenu();
+      });
+      window.addEventListener("resize", function () {
+        if (window.innerWidth > 960) closeMenu();
+      }, { passive: true });
+    }
+
+    let scheduled = false;
+    const update = function () {
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (header) header.classList.toggle("is-scrolled", y > 8);
+      if (backToTop) backToTop.classList.toggle("is-visible", y > 640);
+
+      let active = "";
+      sections.forEach(function (section) {
+        if (section.getBoundingClientRect().top <= 140) active = section.id;
+      });
+      links.forEach(function (link) {
+        const isActive = Boolean(active) && link.getAttribute("href") === "#" + active;
+        link.classList.toggle("is-active", isActive);
+        if (isActive) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+      scheduled = false;
+    };
+    const onScroll = function () {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
+
+    if (backToTop) {
+      backToTop.addEventListener("click", function () {
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      });
+    }
+  }
+
+  function setupReveal() {
+    if (!("IntersectionObserver" in window)) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const selectors = [
+      ".section-head",
+      ".step",
+      ".feature",
+      ".oge-facts",
+      ".oge-changes",
+      ".contacts-grid > *",
+      ".app-grid > *"
+    ];
+    const nodes = [];
+    selectors.forEach(function (selector) {
+      Array.prototype.forEach.call(document.querySelectorAll(selector), function (node) {
+        if (nodes.indexOf(node) === -1) nodes.push(node);
+      });
+    });
+    if (!nodes.length) return;
+
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+        setTimeout(function () { entry.target.style.removeProperty("--reveal-delay"); }, 750);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
+
+    nodes.forEach(function (node, index) {
+      node.classList.add("reveal");
+      node.style.setProperty("--reveal-delay", Math.min((index % 4) * 60, 180) + "ms");
+      observer.observe(node);
+    });
+  }
+
+  function animateNumber(node) {
+    const target = Number(node.getAttribute("data-count")) || 0;
+    const suffix = node.getAttribute("data-suffix") || "";
+    const spaced = node.getAttribute("data-format") === "space";
+    const duration = 1100;
+    const start = performance.now();
+
+    const frame = function (now) {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = Math.round(target * eased);
+      node.textContent = (spaced ? value.toLocaleString("ru-RU") : String(value)) + suffix;
+      if (progress < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  function setupCounters() {
+    const nodes = document.querySelectorAll("[data-count]");
+    if (!nodes.length || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        animateNumber(entry.target);
+      });
+    }, { threshold: 0.5 });
+    Array.prototype.forEach.call(nodes, function (node) { observer.observe(node); });
+  }
+
   /* ---------- init ---------- */
 
   invite = parseInvite();
@@ -1605,5 +1801,8 @@
   renderOgeFacts();
   renderOgeSection();
   renderInviteBanner();
-  renderQr();
+  setupQr();
+  setupNavigation();
+  setupReveal();
+  setupCounters();
 })();
