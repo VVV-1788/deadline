@@ -1488,10 +1488,11 @@ input[type="date"]:focus, input[type="time"]:focus {
 }
 .match-item { animation: matchIn .32s ease backwards; }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
+  .nav { display: none; }
   .nav-toggle { display: inline-flex; }
 }
-@media (min-width: 961px) {
+@media (min-width: 1025px) {
   .mobile-nav { display: none; }
 }
 @media (max-width: 640px) {
