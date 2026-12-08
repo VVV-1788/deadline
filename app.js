@@ -541,7 +541,7 @@
     renderCompanyCard(company);
     renderCompanies();
     renderCabinet();
-    toast("Группа " + code + " создана — материалы по предмету уже в кабинете");
+    toast("Группа " + code + " создана — материалы по предмету уже в личном кабинете");
   }
 
   function renderCompanyCard(company) {
@@ -558,7 +558,7 @@
     });
     companyCard.appendChild(members);
 
-    companyCard.appendChild(el("p", "", "Код и ссылка-приглашение уже в кабинете: расписание, трекер тем и чат."));
+    companyCard.appendChild(el("p", "", "Код и ссылка-приглашение уже в личном кабинете: ваше расписание, ваш прогресс и чат с группой."));
 
     const actions = el("div", "company-card__actions");
 
@@ -582,7 +582,7 @@
     });
     actions.appendChild(materials);
 
-    const open = el("a", "btn btn-outline", "Открыть кабинет");
+    const open = el("a", "btn btn-outline", "Открыть личный кабинет");
     open.href = "#cabinet";
     open.addEventListener("click", function () {
       setActive(company.code);
